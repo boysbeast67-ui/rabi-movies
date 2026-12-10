@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="RABI MOVIES — movies, web series and entertainment.">
+  <title>RABI MOVIES</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><span>RABI</span> MOVIES</a>
+    <button id="installBtn" class="install hidden">Install App</button>
+  </header>
+  <nav class="nav" aria-label="Main navigation">
+    <button class="navitem active" data-label="">Home</button>
+    <button class="navitem" data-label="Bollywood">Bollywood</button>
+    <button class="navitem" data-label="Hollywood">Hollywood</button>
+    <button class="navitem" data-label="South Indian">South Indian</button>
+    <button class="navitem" data-label="Horror">Horror</button>
+    <button class="navitem" data-label="Hindi Dubbed">Hindi Dubbed</button>
+  </nav>
+  <main>
+    <section class="hero">
+      <p class="eyebrow">YOUR ENTERTAINMENT HUB</p>
+      <h1>Discover your next <span>movie.</span></h1>
+      <p class="sub">Latest posts from the RABI MOVIES Blogger website.</p>
+      <label class="searchbox">
+        <span aria-hidden="true">⌕</span>
+        <input id="search" type="search" placeholder="Search movies and series..." autocomplete="off">
+      </label>
+    </section>
+    <div class="sectionhead">
+      <h2 id="sectionTitle">Latest Movies</h2>
+      <span id="status" class="status">Connecting to Blogger…</span>
+    </div>
+    <section id="grid" class="grid" aria-live="polite"></section>
+    <button id="loadMore" class="loadmore hidden">Load more</button>
+    <section class="notice">
+      <strong>Content notice</strong>
+      <p>Only watch or share videos that you own or are authorized to distribute. RABI MOVIES links to posts on its Blogger site.</p>
+    </section>
+  </main>
+  <footer><b>RABI MOVIES</b><span>Powered by Blogger</span></footer>
+  <script src="app.js"></script>
+</body>
+</html>
