@@ -1,3 +1,4 @@
+
 const BLOG = "https://moviesviila.blogspot.com";
 const VIOO_TEST = "https://vioo.cc/embed/QAl2q";
 
@@ -31,6 +32,7 @@ function getVioo(html) {
   for (const frame of d.querySelectorAll("iframe")) {
     try {
       const url = new URL(frame.src);
+
       if (
         url.hostname === "vioo.cc" ||
         url.hostname === "www.vioo.cc"
@@ -39,6 +41,7 @@ function getVioo(html) {
       }
     } catch (e) {}
   }
+
   return "";
 }
 
@@ -70,6 +73,7 @@ function showViooPlayer(url, title) {
   frame.allowFullscreen = true;
   frame.style.cssText =
     "width:100%;aspect-ratio:16/9;border:0;background:#000";
+
   box.appendChild(frame);
 
   box.appendChild(
@@ -80,6 +84,13 @@ function showViooPlayer(url, title) {
 }
 
 function showMovie(post) {
+  const video = getVioo(post.content);
+
+  if (video) {
+    showViooPlayer(video, post.title);
+    return;
+  }
+
   grid.innerHTML = "";
   loadMore.classList.add("hidden");
   sectionTitle.textContent = post.title;
@@ -99,29 +110,10 @@ function showMovie(post) {
   heading.textContent = post.title;
   box.appendChild(heading);
 
-  const video = getVioo(post.content);
-
-  if (video) {
-    box.appendChild(
-      makeButton("Play Video", () =>
-        showViooPlayer(video, post.title)
-      )
-    );
-  } else {
-    const message = document.createElement("p");
-    message.textContent =
-      "Is post mein Vioo player nahi mila. Sirf apni ya authorized video ka player link use karein.";
-    box.appendChild(message);
-  }
-
-  const original = document.createElement("a");
-  original.href = post.url;
-  original.target = "_blank";
-  original.rel = "noopener";
-  original.textContent = "Open Original Blogger Post";
-  original.style.cssText =
-    "display:block;margin:15px 0;color:#e33";
-  box.appendChild(original);
+  const message = document.createElement("p");
+  message.textContent =
+    "Is post mein Vioo video nahi mila. Apni ya authorized video ka Vioo link add karein.";
+  box.appendChild(message);
 
   box.appendChild(
     makeButton("← Back to Movies", renderPosts)
