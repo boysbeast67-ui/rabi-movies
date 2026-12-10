@@ -1,4 +1,6 @@
 const BLOG = "https://moviesviila.blogspot.com";
+const VIOO_TEST = "https://vioo.cc/embed/QAl2q";
+
 const grid = document.getElementById("grid");
 const statusEl = document.getElementById("status");
 const search = document.getElementById("search");
@@ -6,9 +8,8 @@ const loadMore = document.getElementById("loadMore");
 const sectionTitle = document.getElementById("sectionTitle");
 
 let posts = [];
-let shown = 0;
+let shown = 12;
 let activeLabel = "";
-let deferredInstall = null;
 
 function cleanText(html) {
   const d = document.createElement("div");
@@ -26,57 +27,107 @@ function getImage(html) {
 function getVioo(html) {
   const d = document.createElement("div");
   d.innerHTML = html || "";
-  const frames = [...d.querySelectorAll("iframe")];
 
-  for (const frame of frames) {
+  for (const frame of d.querySelectorAll("iframe")) {
     try {
-      const u = new URL(frame.src);
-      if (u.hostname === "vioo.cc" || u.hostname === "www.vioo.cc") {
-        return u.href;
+      const url = new URL(frame.src);
+      if (
+        url.hostname === "vioo.cc" ||
+        url.hostname === "www.vioo.cc"
+      ) {
+        return url.href;
       }
     } catch (e) {}
   }
   return "";
 }
 
-function showPlayer(post) {
+function makeButton(label, action) {
+  const button = document.createElement("button");
+  button.textContent = label;
+  button.className = "loadmore";
+  button.style.margin = "10px 5px";
+  button.onclick = action;
+  return button;
+}
+
+function showViooPlayer(url, title) {
+  grid.innerHTML = "";
+  loadMore.classList.add("hidden");
+  sectionTitle.textContent = title || "Vioo Player";
+
+  const box = document.createElement("div");
+  box.className = "notice";
+
+  const heading = document.createElement("h2");
+  heading.textContent = title || "Vioo Player";
+  box.appendChild(heading);
+
+  const frame = document.createElement("iframe");
+  frame.src = url;
+  frame.title = "Video player";
+  frame.allow = "autoplay; fullscreen; picture-in-picture";
+  frame.allowFullscreen = true;
+  frame.style.cssText =
+    "width:100%;aspect-ratio:16/9;border:0;background:#000";
+  box.appendChild(frame);
+
+  box.appendChild(
+    makeButton("← Back to Movies", renderPosts)
+  );
+
+  grid.appendChild(box);
+}
+
+function showMovie(post) {
   grid.innerHTML = "";
   loadMore.classList.add("hidden");
   sectionTitle.textContent = post.title;
 
-  const player = document.createElement("div");
-  player.className = "notice";
+  const box = document.createElement("div");
+  box.className = "notice";
+
+  if (post.image) {
+    const img = document.createElement("img");
+    img.src = post.image;
+    img.alt = post.title;
+    img.style.cssText = "width:100%;height:auto";
+    box.appendChild(img);
+  }
+
+  const heading = document.createElement("h2");
+  heading.textContent = post.title;
+  box.appendChild(heading);
 
   const video = getVioo(post.content);
 
   if (video) {
-    const frame = document.createElement("iframe");
-    frame.src = video;
-    frame.allow = "autoplay; fullscreen; picture-in-picture";
-    frame.allowFullscreen = true;
-    frame.style.cssText =
-      "width:100%;aspect-ratio:16/9;border:0;background:#000";
-    player.appendChild(frame);
+    box.appendChild(
+      makeButton("Play Video", () =>
+        showViooPlayer(video, post.title)
+      )
+    );
   } else {
-    player.textContent =
-      "Is post mein supported Vioo player nahi mila. Original post kholne ke liye neeche click karein.";
+    const message = document.createElement("p");
+    message.textContent =
+      "Is post mein Vioo player nahi mila. Sirf apni ya authorized video ka player link use karein.";
+    box.appendChild(message);
   }
-
-  const back = document.createElement("button");
-  back.textContent = "← Back to Movies";
-  back.className = "loadmore";
-  back.onclick = renderPosts;
-  player.appendChild(back);
 
   const original = document.createElement("a");
   original.href = post.url;
   original.target = "_blank";
   original.rel = "noopener";
-  original.textContent = "Open original Blogger post";
-  original.style.cssText = "display:block;margin-top:15px;color:#e33";
-  player.appendChild(original);
+  original.textContent = "Open Original Blogger Post";
+  original.style.cssText =
+    "display:block;margin:15px 0;color:#e33";
+  box.appendChild(original);
 
-  grid.appendChild(player);
+  box.appendChild(
+    makeButton("← Back to Movies", renderPosts)
+  );
+
+  grid.appendChild(box);
 }
 
 function renderPosts() {
@@ -84,15 +135,18 @@ function renderPosts() {
   sectionTitle.textContent = "Latest Movies";
 
   const term = (search.value || "").toLowerCase();
-  const filtered = posts.filter(p => {
-    const matchesLabel =
-      !activeLabel || p.labels.includes(activeLabel);
-    const matchesSearch =
-      p.title.toLowerCase().includes(term);
-    return matchesLabel && matchesSearch;
+
+  const filtered = posts.filter(post => {
+    const labelMatch =
+      !activeLabel || post.labels.includes(activeLabel);
+
+    const searchMatch =
+      post.title.toLowerCase().includes(term);
+
+    return labelMatch && searchMatch;
   });
 
-  const batch = filtered.slice(0, shown || 12);
+  const batch = filtered.slice(0, shown);
 
   batch.forEach(post => {
     const card = document.createElement("article");
@@ -100,14 +154,15 @@ function renderPosts() {
 
     const button = document.createElement("button");
     button.style.cssText =
-      "display:block;width:100%;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer";
+      "width:100%;border:0;background:transparent;color:inherit;text-align:left;cursor:pointer";
 
     if (post.image) {
       const img = document.createElement("img");
       img.src = post.image;
       img.alt = post.title;
       img.loading = "lazy";
-      img.style.cssText = "width:100%;height:auto;object-fit:cover";
+      img.style.cssText =
+        "width:100%;height:auto;object-fit:cover";
       button.appendChild(img);
     }
 
@@ -115,13 +170,18 @@ function renderPosts() {
     title.textContent = post.title;
     button.appendChild(title);
 
-    button.onclick = () => showPlayer(post);
+    button.onclick = () => showMovie(post);
+
     card.appendChild(button);
     grid.appendChild(card);
   });
 
-  loadMore.classList.toggle("hidden", batch.length >= filtered.length);
   statusEl.textContent = filtered.length + " movies found";
+
+  loadMore.classList.toggle(
+    "hidden",
+    batch.length >= filtered.length
+  );
 }
 
 function loadPosts() {
@@ -131,15 +191,22 @@ function loadPosts() {
     const entries = data.feed.entry || [];
 
     posts = entries.map(entry => {
-      const link = (entry.link || []).find(x => x.rel === "alternate");
-      const content = entry.content ? entry.content.$t : "";
+      const link = (entry.link || []).find(
+        item => item.rel === "alternate"
+      );
+
+      const content = entry.content
+        ? entry.content.$t
+        : "";
 
       return {
         title: cleanText(entry.title.$t),
         url: link ? link.href : BLOG,
         content,
         image: getImage(content),
-        labels: (entry.category || []).map(x => x.term)
+        labels: (entry.category || []).map(
+          item => item.term
+        )
       };
     });
 
@@ -149,25 +216,44 @@ function loadPosts() {
 
   const script = document.createElement("script");
   script.src =
-    BLOG + "/feeds/posts/default?alt=json-in-script&max-results=100&callback=bloggerCallback";
+    BLOG +
+    "/feeds/posts/default?alt=json-in-script&max-results=100&callback=bloggerCallback";
+
   script.onerror = () => {
-    statusEl.textContent = "Blogger se connection nahi ho saka.";
+    statusEl.textContent =
+      "Blogger se connection nahi ho saka.";
   };
+
   document.body.appendChild(script);
 }
 
-document.querySelectorAll(".navitem").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".navitem").forEach(b =>
-      b.classList.remove("active")
+// Vioo test button
+const hero = document.querySelector(".hero");
+
+if (hero) {
+  const testButton = makeButton(
+    "▶ Test Vioo Player",
+    () => showViooPlayer(VIOO_TEST, "Vioo Test Video")
+  );
+
+  hero.appendChild(testButton);
+}
+
+// Category buttons
+document.querySelectorAll(".navitem").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".navitem").forEach(item =>
+      item.classList.remove("active")
     );
-    btn.classList.add("active");
-    activeLabel = btn.dataset.label || "";
+
+    button.classList.add("active");
+    activeLabel = button.dataset.label || "";
     shown = 12;
     renderPosts();
   });
 });
 
+// Search
 if (search) {
   search.addEventListener("input", () => {
     shown = 12;
@@ -175,6 +261,7 @@ if (search) {
   });
 }
 
+// Load more
 if (loadMore) {
   loadMore.addEventListener("click", () => {
     shown += 12;
@@ -182,17 +269,28 @@ if (loadMore) {
   });
 }
 
+// App installation
+let deferredInstall = null;
+
 window.addEventListener("beforeinstallprompt", event => {
   event.preventDefault();
   deferredInstall = event;
-  const btn = document.getElementById("installBtn");
-  if (btn) btn.classList.remove("hidden");
+
+  const installButton =
+    document.getElementById("installBtn");
+
+  if (installButton) {
+    installButton.classList.remove("hidden");
+  }
 });
 
-const installBtn = document.getElementById("installBtn");
-if (installBtn) {
-  installBtn.addEventListener("click", async () => {
+const installButton =
+  document.getElementById("installBtn");
+
+if (installButton) {
+  installButton.addEventListener("click", async () => {
     if (!deferredInstall) return;
+
     deferredInstall.prompt();
     await deferredInstall.userChoice;
     deferredInstall = null;
