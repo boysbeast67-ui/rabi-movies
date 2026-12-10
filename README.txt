@@ -1,27 +1,18 @@
-RABI MOVIES — PWA STARTER
-========================
+RABI MOVIES - In-App Vioo Player Test Update
 
-This is a mobile-installable website starter that reads public Blogger posts from:
-https://moviesviila.blogspot.com/
+This update changes movie-card taps so they open an in-app player page instead of opening Blogger.
+It adds a "Test Vioo Player" button using the Vioo embed URL supplied by the user:
+https://vioo.cc/embed/QAl2q
 
-WHAT IT DOES
-- Black/red responsive design
-- Loads public Blogger posts through the Blogger JSON feed (JSONP)
-- Shows post thumbnails, titles, labels and dates
-- Category buttons and search
-- Opens the original Blogger post when a movie card is tapped
-- PWA manifest, service worker and app icon
+For Blogger posts, this update only detects iframe embeds hosted on vioo.cc / www.vioo.cc.
+It does not load arbitrary third-party iframe sources. The video host can still block embedding,
+so playback is not guaranteed.
 
-IMPORTANT LIMITATIONS
-1. This is a PWA website package, not an APK.
-2. To install from Chrome, publish these files on an HTTPS static host (for example GitHub Pages).
-3. Blogger feed access must be public. If Blogger's feed format/settings block access, the feed integration will need adjustment.
-4. The category buttons use common labels. Change label names in index.html to match the exact labels used in Blogger.
-5. Adsterra is NOT activated. You must obtain your own approved ad code and add it only after checking the ad network's rules. Do not paste untrusted scripts.
-6. This starter does not upload or host movie files. It displays Blogger posts and opens the post page. Only publish or link to content you own or are licensed to distribute.
-7. This package has not been deployed or tested on your live Blogger account.
+HOW TO INSTALL THE UPDATE (Android):
+1. Open your GitHub repository: https://github.com/boysbeast67-ui/rabi-movies
+2. Open app.js, tap the pencil (Edit), replace all its contents with the supplied app.js, and Commit changes.
+3. Open sw.js, tap the pencil (Edit), replace all its contents with the supplied sw.js, and Commit changes.
+4. Wait about 1-2 minutes, then open https://boysbeast67-ui.github.io/rabi-movies/ in Chrome.
+5. If the old version remains, close the app fully, open the site in Chrome, refresh, then reopen the installed app.
 
-NEXT STEPS
-- Upload these files to a free HTTPS static host.
-- Open the hosted URL in Chrome on Android.
-- Use Chrome menu > Install app / Add to Home screen.
+Files to upload: app.js and sw.js only.
